@@ -1,9 +1,9 @@
 [
   {
-    "uid": "urn:uuid:f9f3b0a2-cea9-5066-8664-82dd6808173f",
-    "updateDate": "2026-11-27T09:58:00Z",
-    "titleText": "Cyber Trend Watcher 2026-11-27",
-    "mainText": "Today’s priority is a software supply chain attack affecting Q-Dir and DesktopOK. AhnLab confirms that installers and updates from the official distribution path delivered remote-access malware. Check endpoint inventories and update history. Compare suspect files with the researcher’s hashes and investigate Python malware, scheduled tasks and unusual connections. Isolate devices with confirmed infection indicators. Reinstalling the utility alone may leave malware behind. No named customer deployment or Caribbean victim was confirmed. Earlier firewall, Drupal and identity stories had no verified material change in this check. Regional, vendor and exploited-vulnerability catalog coverage was incomplete.",
+    "uid": "urn:uuid:5e354beb-7b50-5621-b1c4-d7887572fd69",
+    "updateDate": "2026-11-28T10:04:00Z",
+    "titleText": "Cyber Trend Watcher 2026-11-28",
+    "mainText": "SAP confirms a cyber incident and says its investigation has found no evidence of unauthorized access to customer business data. The scope remains uncertain. Reports about source code and development systems are not fully confirmed by SAP’s statement. If your business uses SAP, check established support channels for customer-specific notices and validated software delivery guidance. Do not assume your systems are compromised or apply an unverified emergency patch. Ask the applications owner and supplier-risk lead to review notices today. No fresh regional incident was verified in the sources checked. Vendor and regional coverage was incomplete.",
     "redirectionUrl": "https://andrewcheeky.github.io/andrews-cyber-brief/"
   }
 ]
