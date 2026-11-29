@@ -1,9 +1,9 @@
 [
   {
-    "uid": "urn:uuid:5e354beb-7b50-5621-b1c4-d7887572fd69",
-    "updateDate": "2026-11-28T10:04:00Z",
-    "titleText": "Cyber Trend Watcher 2026-11-28",
-    "mainText": "SAP confirms a cyber incident and says its investigation has found no evidence of unauthorized access to customer business data. The scope remains uncertain. Reports about source code and development systems are not fully confirmed by SAP’s statement. If your business uses SAP, check established support channels for customer-specific notices and validated software delivery guidance. Do not assume your systems are compromised or apply an unverified emergency patch. Ask the applications owner and supplier-risk lead to review notices today. No fresh regional incident was verified in the sources checked. Vendor and regional coverage was incomplete.",
+    "uid": "urn:uuid:d60020e9-89a1-5a73-b4da-b97634552e51",
+    "updateDate": "2026-11-29T09:57:00Z",
+    "titleText": "Cyber Trend Watcher 2026-11-29",
+    "mainText": "College Board reporting adds a separate financial-aid supplier breach investigation. The information accessed remains uncertain. College Board’s own notice confirms some account information access and password resets. New account creation and CSS Profile are temporarily unavailable. Education and admissions teams should identify affected workflows, verify notices directly and ask receiving institutions about applicable deadlines. Do not assume an extension or exam cancellation. Use official recovery channels and watch for impersonation. No Caribbean applicant or named customer was confirmed affected. New SoftwareOK coverage repeats findings already covered. Regional and vendor coverage was incomplete.",
     "redirectionUrl": "https://andrewcheeky.github.io/andrews-cyber-brief/"
   }
 ]
