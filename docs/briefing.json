@@ -1,9 +1,9 @@
 [
   {
-    "uid": "urn:uuid:d60020e9-89a1-5a73-b4da-b97634552e51",
-    "updateDate": "2026-11-29T09:57:00Z",
-    "titleText": "Cyber Trend Watcher 2026-11-29",
-    "mainText": "College Board reporting adds a separate financial-aid supplier breach investigation. The information accessed remains uncertain. College Board’s own notice confirms some account information access and password resets. New account creation and CSS Profile are temporarily unavailable. Education and admissions teams should identify affected workflows, verify notices directly and ask receiving institutions about applicable deadlines. Do not assume an extension or exam cancellation. Use official recovery channels and watch for impersonation. No Caribbean applicant or named customer was confirmed affected. New SoftwareOK coverage repeats findings already covered. Regional and vendor coverage was incomplete.",
+    "uid": "urn:uuid:73de05e9-66d4-5ea4-b6be-b620ca6171c1",
+    "updateDate": "2026-11-30T10:00:00Z",
+    "titleText": "Cyber Trend Watcher 2026-11-30",
+    "mainText": "Fresh easyDNS reporting identifies an internal monitoring system as the attacker’s entry point. The vendor confirms unauthorized use of some customers’ stored AWS keys and exposure of easyMail password hashes. If you use these services, rotate affected AWS keys immediately, change easyMail passwords and review downstream cloud and mailbox access. Control-panel passwords and easyDNS REST API keys are different credentials and were not reported exposed by the vendor. Confirm integration status directly; an earlier restoration estimate is not proof of recovery. No named customer or Caribbean compromise was confirmed. Regional and vendor coverage was incomplete.",
     "redirectionUrl": "https://andrewcheeky.github.io/andrews-cyber-brief/"
   }
 ]
