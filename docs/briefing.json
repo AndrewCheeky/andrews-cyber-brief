@@ -1,9 +1,9 @@
 [
   {
-    "uid": "urn:uuid:73de05e9-66d4-5ea4-b6be-b620ca6171c1",
-    "updateDate": "2026-11-30T10:00:00Z",
-    "titleText": "Cyber Trend Watcher 2026-11-30",
-    "mainText": "Fresh easyDNS reporting identifies an internal monitoring system as the attacker’s entry point. The vendor confirms unauthorized use of some customers’ stored AWS keys and exposure of easyMail password hashes. If you use these services, rotate affected AWS keys immediately, change easyMail passwords and review downstream cloud and mailbox access. Control-panel passwords and easyDNS REST API keys are different credentials and were not reported exposed by the vendor. Confirm integration status directly; an earlier restoration estimate is not proof of recovery. No named customer or Caribbean compromise was confirmed. Regional and vendor coverage was incomplete.",
+    "uid": "urn:uuid:aee8cf28-c716-5714-a14b-7d2f964fa529",
+    "updateDate": "2026-12-01T10:02:00Z",
+    "titleText": "Cyber Trend Watcher 2026-12-01",
+    "mainText": "Turnitin’s latest update identifies affected education products and potential exposure of some names and email addresses. Institutions should verify notices, assign a privacy owner and prepare for specific findings by December fourteenth. Separately, confirmed WP Rocket attacks deserve attention. This is older research, newly verified here. Check installed versions and feature settings. Upgrade or apply the vendor’s mitigation, then investigate prior exposure. No named customer use or regional compromise was confirmed. The first six recorded pilot reports were published before six a.m. Customer-use and outcome feedback is still missing. Coverage remains incomplete.",
     "redirectionUrl": "https://andrewcheeky.github.io/andrews-cyber-brief/"
   }
 ]
