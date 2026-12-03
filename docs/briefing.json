@@ -1,9 +1,9 @@
 [
   {
-    "uid": "urn:uuid:aee8cf28-c716-5714-a14b-7d2f964fa529",
-    "updateDate": "2026-12-01T10:02:00Z",
-    "titleText": "Cyber Trend Watcher 2026-12-01",
-    "mainText": "Turnitin’s latest update identifies affected education products and potential exposure of some names and email addresses. Institutions should verify notices, assign a privacy owner and prepare for specific findings by December fourteenth. Separately, confirmed WP Rocket attacks deserve attention. This is older research, newly verified here. Check installed versions and feature settings. Upgrade or apply the vendor’s mitigation, then investigate prior exposure. No named customer use or regional compromise was confirmed. The first six recorded pilot reports were published before six a.m. Customer-use and outcome feedback is still missing. Coverage remains incomplete.",
+    "uid": "urn:uuid:cb4a5e73-2194-5df9-a298-d13fa7d71b2e",
+    "updateDate": "2026-12-02T10:02:00Z",
+    "titleText": "Cyber Trend Watcher 2026-12-02",
+    "mainText": "Microsoft documents an ISP intrusion that reached subscriber records in about seven minutes and placed shells on three peer servers within thirteen minutes. The evidence supports AI assistance, not complete autonomy. Ask security teams to validate rapid containment, credential response and internal relay detection. Separately, a Docker Sandboxes flaw could let malicious third-party kit updates receive stored API credentials. Identify applicable installations, upgrade to version zero point fifty-five and review approvals and destinations. No malicious exploitation of that flaw was verified. No named customer use or Caribbean compromise was confirmed. Regional and vendor coverage remains incomplete.",
     "redirectionUrl": "https://andrewcheeky.github.io/andrews-cyber-brief/"
   }
 ]
