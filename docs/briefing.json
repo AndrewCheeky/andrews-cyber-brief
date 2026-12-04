@@ -1,9 +1,9 @@
 [
   {
-    "uid": "urn:uuid:0550cfa5-1e70-5766-9cd7-3269d516111a",
-    "updateDate": "2026-12-03T15:23:00Z",
-    "titleText": "Cyber Trend Watcher 2026-12-03 | Manual rerun",
-    "mainText": "Canada says a breach of its export permit system affected about 4,600 people or organizations and 125,000 documents. Ottawa also warned it may temporarily take public websites offline while applying security patches. Government and logistics teams should confirm how they would keep permit processing moving during an outage. ThreatDown found a new way the Lunex malware reaches hotel networks in Europe. It uses a browser extension posing as Google Translate. Caribbean hotels should check which browser extensions staff can install and confirm their security tools flag suspicious scripts.",
+    "uid": "urn:uuid:f6cc5979-1f40-52d6-b1d7-dd83f152c483",
+    "updateDate": "2026-12-04T10:04:00Z",
+    "titleText": "Cyber Trend Watcher 2026-12-04",
+    "mainText": "Acronis backup plugins are reportedly under targeted attack. Hosting teams should confirm installations, obtain current vendor fixes and investigate unexpected backup-control changes. The UK announced planned ransomware-payment restrictions for public bodies and critical infrastructure, plus reporting requirements for larger businesses. Counsel should review potential scope; these are plans, not confirmed rules already in force. The American Bar Association confirmed an older precautionary website shutdown remains disruptive. Portal owners should test alternate transaction channels and trusted outage communications. No named customer use or regional compromise was confirmed. Primary advisory and regional coverage remain incomplete.",
     "redirectionUrl": "https://andrewcheeky.github.io/andrews-cyber-brief/"
   }
 ]
