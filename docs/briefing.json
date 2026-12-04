@@ -1,9 +1,9 @@
 [
   {
-    "uid": "urn:uuid:2e48aef5-18a3-5cf2-a160-25852fd09ec4",
-    "updateDate": "2026-12-03T10:05:00Z",
-    "titleText": "Cyber Trend Watcher 2026-12-03",
-    "mainText": "Perplexity describes an autonomous campaign aimed at cloud credentials. It says its controls blocked access. Cloud teams should test internal-address protections and correlate activity across accounts. Accenture and Foxconn separately confirmed breaches, but widespread customer impact and attacker data-theft claims remain unverified. Check supplier notices through established contacts. In Jamaica, the national CERT warns of a fake Christmas cash-gift message spreading on WhatsApp. Warn staff, block the scam domain using official guidance and investigate reported interaction. No named customer exposure was confirmed. The proposed actions are suggestions, not assignments. Vendor and regional coverage remains incomplete.",
+    "uid": "urn:uuid:0550cfa5-1e70-5766-9cd7-3269d516111a",
+    "updateDate": "2026-12-03T15:23:00Z",
+    "titleText": "Cyber Trend Watcher 2026-12-03 | Manual rerun",
+    "mainText": "Canada says a breach of its export permit system affected about 4,600 people or organizations and 125,000 documents. Ottawa also warned it may temporarily take public websites offline while applying security patches. Government and logistics teams should confirm how they would keep permit processing moving during an outage. ThreatDown found a new way the Lunex malware reaches hotel networks in Europe. It uses a browser extension posing as Google Translate. Caribbean hotels should check which browser extensions staff can install and confirm their security tools flag suspicious scripts.",
     "redirectionUrl": "https://andrewcheeky.github.io/andrews-cyber-brief/"
   }
 ]
