@@ -1,9 +1,9 @@
 [
   {
-    "uid": "urn:uuid:f6cc5979-1f40-52d6-b1d7-dd83f152c483",
-    "updateDate": "2026-12-04T10:04:00Z",
-    "titleText": "Cyber Trend Watcher 2026-12-04",
-    "mainText": "Acronis backup plugins are reportedly under targeted attack. Hosting teams should confirm installations, obtain current vendor fixes and investigate unexpected backup-control changes. The UK announced planned ransomware-payment restrictions for public bodies and critical infrastructure, plus reporting requirements for larger businesses. Counsel should review potential scope; these are plans, not confirmed rules already in force. The American Bar Association confirmed an older precautionary website shutdown remains disruptive. Portal owners should test alternate transaction channels and trusted outage communications. No named customer use or regional compromise was confirmed. Primary advisory and regional coverage remain incomplete.",
+    "uid": "urn:uuid:abc5849e-f3e9-5b0c-ac28-d6bb5dc5c820",
+    "updateDate": "2026-12-05T10:05:00Z",
+    "titleText": "Cyber Trend Watcher 2026-12-05",
+    "mainText": "TeamCity build servers face reported takeover attempts. Software teams should verify fixes and investigate suspicious agent connections. Build secrets and release artifacts may be at risk, but successful compromise was not established. A recovered Google announcement also needs planning: Chrome intends to stop trusting certificate chains using P-256 certificate-authority keys from March fifteenth, twenty twenty-seven. Ask hosting and certificate owners to inventory affected chains and test replacements. No named customer deployment or regional compromise was confirmed. Proposed actions remain suggestions. Primary exploitation, vendor and regional coverage was incomplete.",
     "redirectionUrl": "https://andrewcheeky.github.io/andrews-cyber-brief/"
   }
 ]
