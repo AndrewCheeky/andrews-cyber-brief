@@ -1,9 +1,9 @@
 [
   {
-    "uid": "urn:uuid:abc5849e-f3e9-5b0c-ac28-d6bb5dc5c820",
-    "updateDate": "2026-12-05T10:05:00Z",
-    "titleText": "Cyber Trend Watcher 2026-12-05",
-    "mainText": "TeamCity build servers face reported takeover attempts. Software teams should verify fixes and investigate suspicious agent connections. Build secrets and release artifacts may be at risk, but successful compromise was not established. A recovered Google announcement also needs planning: Chrome intends to stop trusting certificate chains using P-256 certificate-authority keys from March fifteenth, twenty twenty-seven. Ask hosting and certificate owners to inventory affected chains and test replacements. No named customer deployment or regional compromise was confirmed. Proposed actions remain suggestions. Primary exploitation, vendor and regional coverage was incomplete.",
+    "uid": "urn:uuid:e7c4b5e3-3ffb-534f-a377-7b4206215416",
+    "updateDate": "2026-12-06T09:58:00Z",
+    "titleText": "Cyber Trend Watcher 2026-12-06",
+    "mainText": "Mixpanel’s incident update confirms an attack timeline and authentication changes that may disrupt analytics integrations. Check vendor notices and export or OAuth dependencies. The FBI also broadened its warning about automated intrusion frameworks targeting government and critical infrastructure. Review behavioral indicators and test rapid containment. Anthropic and OpenAI confirmed cryptographic weaknesses behind this week’s government warning, while saying there is no immediate public threat and post-quantum standards are unaffected. Start a prioritized cryptographic inventory and supplier discussion. No named customer deployment or regional compromise was confirmed. Proposed actions remain suggestions, and coverage is incomplete.",
     "redirectionUrl": "https://andrewcheeky.github.io/andrews-cyber-brief/"
   }
 ]
