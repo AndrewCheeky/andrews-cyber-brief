@@ -1,9 +1,9 @@
 [
   {
-    "uid": "urn:uuid:e7c4b5e3-3ffb-534f-a377-7b4206215416",
-    "updateDate": "2026-12-06T09:58:00Z",
-    "titleText": "Cyber Trend Watcher 2026-12-06",
-    "mainText": "Mixpanel’s incident update confirms an attack timeline and authentication changes that may disrupt analytics integrations. Check vendor notices and export or OAuth dependencies. The FBI also broadened its warning about automated intrusion frameworks targeting government and critical infrastructure. Review behavioral indicators and test rapid containment. Anthropic and OpenAI confirmed cryptographic weaknesses behind this week’s government warning, while saying there is no immediate public threat and post-quantum standards are unaffected. Start a prioritized cryptographic inventory and supplier discussion. No named customer deployment or regional compromise was confirmed. Proposed actions remain suggestions, and coverage is incomplete.",
+    "uid": "urn:uuid:032581ba-ef71-524d-a2a4-bff96ab768d0",
+    "updateDate": "2026-12-07T10:04:00Z",
+    "titleText": "Cyber Trend Watcher 2026-12-07",
+    "mainText": "Microsoft confirms attacks against an Exchange Server Outlook Web Access flaw. Messaging teams should verify mitigation on every applicable server and check browser exceptions. Exchange Online is not affected. A permanent fix is still forthcoming in the checked notice. Brief support teams about possible calendar and image issues from the mitigation. No named customer deployment or regional compromise was confirmed. No confirmed Jamaica technology events remaining this week were found. The longer watchlist includes Caribbean Tech Expo on February twentieth at The Summit in Kingston, with doors opening at eight thirty. Ticket cost remains unverified.",
     "redirectionUrl": "https://andrewcheeky.github.io/andrews-cyber-brief/"
   }
 ]
