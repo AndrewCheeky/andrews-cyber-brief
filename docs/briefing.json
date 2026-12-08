@@ -1,9 +1,9 @@
 [
   {
-    "uid": "urn:uuid:032581ba-ef71-524d-a2a4-bff96ab768d0",
-    "updateDate": "2026-12-07T10:04:00Z",
-    "titleText": "Cyber Trend Watcher 2026-12-07",
-    "mainText": "Microsoft confirms attacks against an Exchange Server Outlook Web Access flaw. Messaging teams should verify mitigation on every applicable server and check browser exceptions. Exchange Online is not affected. A permanent fix is still forthcoming in the checked notice. Brief support teams about possible calendar and image issues from the mitigation. No named customer deployment or regional compromise was confirmed. No confirmed Jamaica technology events remaining this week were found. The longer watchlist includes Caribbean Tech Expo on February twentieth at The Summit in Kingston, with doors opening at eight thirty. Ticket cost remains unverified.",
+    "uid": "urn:uuid:f046acf3-5ad3-57ec-a0f8-9b107943079f",
+    "updateDate": "2026-12-08T10:04:00Z",
+    "titleText": "Cyber Trend Watcher 2026-12-08",
+    "mainText": "HashiCorp is investigating malicious activity in its build systems and potential access to signing and distribution credentials. It has not found evidence that published releases were compromised. Cloud teams should follow its temporary pause on automated upgrades, pin dependencies and review logs. Woolworths has isolated additional systems and suspended online shopping and rewards services while stores remain open. Retail and tourism teams should test alternate sales and support channels. The pilot has thirteen recorded reports published before six a.m., but customer-use and outcome feedback is still missing. No confirmed Jamaica technology events remaining this week were found. A Midnight Jamaica Watch Party listing for Saturday, December twelfth, still needs organizer and venue confirmation. Looking further ahead, Intellibus confirms its Agentic AI Hackathon for January twenty-third and twenty-fourth at Montego Bay Convention Centre. The longer watchlist also includes Caribbean Tech Expo on February twentieth at The Summit in Kingston. These future events are in the Events tab. Coverage remains incomplete.",
     "redirectionUrl": "https://andrewcheeky.github.io/andrews-cyber-brief/"
   }
 ]
