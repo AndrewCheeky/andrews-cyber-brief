@@ -203,6 +203,17 @@ class LessonTests(unittest.TestCase):
             self.assertIn(option, spoken)
         self.assertIn("The answer is B", items[-1]["mainText"])
 
+    def test_marked_parts_split_exactly_at_markers(self):
+        body = "\n---\n".join(f"Part {n} teaching. " + "Detail sentence. " * 20 + f"\nQuestion {n}: which?\nA) one\nB) two\nC) three\nD) four"
+                              for n in range(1, 5))
+        text = make_csv([lesson_row("ep3", "2026-11-23T09:00:00Z", title="Marked", text=body)], LESSON_HEADER)
+        items = build_feed.select_lesson(text, CONFIG, NOW, SITE)
+        self.assertEqual(len(items), 4)
+        for n, item in enumerate(items, start=1):
+            self.assertIn(f"Question {n}: which?", item["mainText"])
+            self.assertTrue(item["mainText"].rstrip().endswith("D) four."))
+            self.assertNotIn("---", item["mainText"])
+
     def test_lesson_longer_than_five_parts_keeps_last_valid(self):
         huge = "A long sentence that keeps going for the test. " * 600
         text = make_csv([lesson_row("big", "2026-11-23T09:00:00Z", text=huge)], LESSON_HEADER)

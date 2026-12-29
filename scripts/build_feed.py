@@ -31,6 +31,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_SPOKEN_CHARS = 4500
+PART_BREAK = re.compile(r"(?m)^\s*-{3,}\s*$")  # a line of --- marks where a lesson part ends
 DATE_FORMATS = (
     "%Y-%m-%d %H:%M",
     "%Y-%m-%d %H:%M:%S",
@@ -207,7 +208,7 @@ def select_lesson(csv_text: str, config: dict, now: datetime, site_url: str) -> 
         if not any(row.values()):
             continue
         stamp = parse_utc(row["updateDate"])
-        text = " ".join(spoken_lines(row["mainText"]))
+        text = " ".join(spoken_lines(PART_BREAK.sub("", row["mainText"])))
         if (not row["uid"] or not row["titleText"] or stamp is None
                 or len(text) < lesson["min_text_chars"] or stamp > now + timedelta(minutes=10)):
             skipped += 1
@@ -220,6 +221,7 @@ def select_lesson(csv_text: str, config: dict, now: datetime, site_url: str) -> 
             "mainText": text,
             "redirectionUrl": link if link.startswith("https://") else site_url,
             "_stamp": stamp,
+            "_raw": row["mainText"],
         })
 
     if not candidates:
@@ -236,8 +238,12 @@ def split_lesson(lesson: dict, config: dict) -> list[dict]:
     part is dated one second earlier than the part before it."""
     max_parts = config["lesson"].get("max_parts", 5)
     limit = MAX_SPOKEN_CHARS - 20  # room for the "Part 2 of 3." lead-in
-    parts = split_spoken_text(lesson["mainText"], limit)
-    if len(parts) > 1:  # even out the parts so the last one isn't a short fragment
+    sections = [sec for sec in PART_BREAK.split(lesson.get("_raw", "")) if spoken_lines(sec)]
+    if len(sections) > 1:  # the writer marked the parts: split there, and only further if a part is too long
+        parts = [part for sec in sections for part in split_spoken_text(sec, limit)]
+    else:
+        parts = split_spoken_text(lesson["mainText"], limit)
+    if len(sections) <= 1 and len(parts) > 1:  # even out the parts so the last one isn't a short fragment
         target = -(-len(lesson["mainText"]) // len(parts))
         while target < limit:
             balanced = split_spoken_text(lesson["mainText"], target)
@@ -249,7 +255,7 @@ def split_lesson(lesson: dict, config: dict) -> list[dict]:
         raise FeedError(f"Lesson '{lesson['titleText']}' needs {len(parts)} parts; Alexa plays at most {max_parts} "
                         f"items per feed. Shorten it below about {max_parts * limit} characters.")
     if len(parts) == 1:
-        return [{k: v for k, v in lesson.items() if k != "_stamp"}]
+        return [{k: v for k, v in lesson.items() if not k.startswith("_")}]
     items = []
     total = len(parts)
     for number, text in enumerate(parts, start=1):
