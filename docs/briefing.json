@@ -1,9 +1,9 @@
 [
   {
-    "uid": "urn:uuid:c6bd9266-2c96-5291-a6f8-7113a2421dc4",
-    "updateDate": "2026-12-28T10:02:00Z",
-    "titleText": "Cyber Trend Watcher 2026-12-28",
-    "mainText": "Cacti network-monitoring administrators should review their web-server configuration today. A new advisory describes how an unauthenticated visitor can create an administrator account on certain nginx and PHP-FPM setups. The advisory lists versions one point two point zero through one point two point thirty-one as affected, with no patched release listed. Public demonstration code does not establish that attackers are exploiting this flaw. Restrict access to the interface, review active and default web-server configurations, apply tested mitigation and inspect administrator accounts. No named customer deployment has been established. This briefing has incomplete regional, vendor, Jamaica news and event coverage. Existing future Jamaica event confirmations were not freshly reverified, and events remaining this week could not be established.",
+    "uid": "urn:uuid:cdc1f988-0195-590c-a5ee-9aa370f84090",
+    "updateDate": "2026-12-29T10:05:00Z",
+    "titleText": "Cyber Trend Watcher 2026-12-29",
+    "mainText": "Citrix Endpoint Management cloud customers should check downstream credentials today. Citrix confirms that an attacker copied customer data on Christmas Eve. It rebuilt the cloud service and rotated its own secrets, but customers still need to address the credentials, certificates and tokens they configured. The vendor recommends precautions for every customer of that cloud service, whether directly notified or not. Confirm actual use, identify the owners of stored secrets, coordinate rotation and review suspicious activity since December twenty-fourth. No named Caribbean account deployment has been established. Halo has confirmed attacks against unpatched self-hosted HaloPSA systems. Its hosted service was taken offline as a precaution, then patched and restored. The initial shutdown was missed in yesterday’s briefing. Self-hosted operators should preserve evidence, apply the vendor’s fixed release and investigate prior compromise. An upgrade alone does not remove an attacker who already gained access. Service providers should check their own deployments and confirmed customer dependencies promptly. The Gleaner’s professional-trust and fraud story repeats a discussion already covered, so it is not presented as a new decision. Jamaica, regional and vendor coverage remains incomplete. Upcoming Jamaica event records were inspected but not freshly reverified. Events remaining this week could not be established. No customer outreach or Alexa playback was performed.",
     "redirectionUrl": "https://andrewcheeky.github.io/andrews-cyber-brief/"
   }
 ]
