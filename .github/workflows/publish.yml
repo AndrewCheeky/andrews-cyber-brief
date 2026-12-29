@@ -12,7 +12,7 @@ on:
     - cron: '23 */3 * * *'      # every 3 hours otherwise
   push:
     branches: [main]
-    paths: ['scripts/**', 'docs/index.html', 'config.json', '.github/workflows/publish.yml']
+    paths: ['scripts/**', 'docs/**', 'config.json', '.github/workflows/publish.yml']
 
 permissions:
   contents: write   # commit the last valid feed
@@ -43,48 +43,64 @@ jobs:
       - name: Run tests
         run: python -m unittest discover -s tests -v
 
-      - name: Build feed from spreadsheet
+      - name: Build briefing feed
         id: feed
         env:
           SHEET_CSV_URL: ${{ secrets.SHEET_CSV_URL }}   # optional; config.json is used if unset
         run: |
           set +e
           python scripts/build_feed.py --site-url "${{ steps.pages.outputs.base_url }}/" --test-feed _extra/test.json
-          code=$?
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          [ "$code" = "1" ] && exit 1
+          echo "code=$?" >> "$GITHUB_OUTPUT"
           exit 0
 
-      - name: Save last valid feed
-        if: steps.feed.outputs.changed == 'true'
+      - name: Build lesson feed
+        id: lesson
+        env:
+          LESSON_CSV_URL: ${{ secrets.LESSON_CSV_URL }}  # optional; config.json is used if unset
+        run: |
+          set +e
+          python scripts/build_feed.py --feed lesson --site-url "${{ steps.pages.outputs.base_url }}/"
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Decide whether to publish
+        id: decide
+        run: |
+          if [ "${{ steps.feed.outputs.changed }}" = "true" ] || [ "${{ steps.lesson.outputs.changed }}" = "true" ] \
+             || [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.force_deploy }}" = "true" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save last valid feeds
+        if: steps.feed.outputs.changed == 'true' || steps.lesson.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/briefing.json
-          git commit -m "Update briefing feed"
+          git add docs/briefing.json docs/lesson.json 2>/dev/null || git add docs/*.json
+          git commit -m "Update briefing feeds"
           git pull --rebase --quiet
           git push
 
       - name: Assemble site
-        if: steps.feed.outputs.changed == 'true' || github.event_name == 'push' || inputs.force_deploy
+        if: steps.decide.outputs.deploy == 'true'
         run: |
           mkdir -p _site
           cp -r docs/. _site/
-          cp _extra/test.json _site/test.json
+          [ -f _extra/test.json ] && cp _extra/test.json _site/test.json
           touch _site/.nojekyll
 
-      - if: steps.feed.outputs.changed == 'true' || github.event_name == 'push' || inputs.force_deploy
+      - if: steps.decide.outputs.deploy == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
       - name: Wait 60 s so GitHub has registered the upload
         # GitHub can take a while to list a just-uploaded site; publishing too soon fails with "Found 0 artifacts".
-        if: steps.feed.outputs.changed == 'true' || github.event_name == 'push' || inputs.force_deploy
+        if: steps.decide.outputs.deploy == 'true'
         run: sleep 60
       - name: Deploy
         id: deployment
-        if: steps.feed.outputs.changed == 'true' || github.event_name == 'push' || inputs.force_deploy
+        if: steps.decide.outputs.deploy == 'true'
         uses: actions/deploy-pages@v4
         continue-on-error: true
       - name: Wait 60 s before retrying the publish
@@ -94,8 +110,10 @@ jobs:
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
-      - name: Flag missing daily briefing
-        if: steps.feed.outputs.code == '3'
+      - name: Flag feed problems
+        if: steps.feed.outputs.code != '0' || steps.lesson.outputs.code != '0'
         run: |
-          echo "::error::Today's briefing is not in the spreadsheet yet. Alexa is still reading the previous one."
+          [ "${{ steps.feed.outputs.code }}" = "1" ] && echo "::error::Briefing feed could not be rebuilt. Alexa is still reading the last valid briefing."
+          [ "${{ steps.feed.outputs.code }}" = "3" ] && echo "::error::Today's briefing is not in the spreadsheet yet. Alexa is still reading the previous one."
+          [ "${{ steps.lesson.outputs.code }}" = "1" ] && echo "::error::Lesson feed could not be rebuilt. Alexa is still reading the last valid lesson."
           exit 1

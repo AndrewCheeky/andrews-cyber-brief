@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Build the Alexa Flash Briefing text feed from the briefing spreadsheet.
+"""Build Alexa Flash Briefing text feeds from the briefing spreadsheet.
 
-Reads the sheet as CSV, picks the newest complete PUBLISHED row and writes a
-one-item JSON feed (Amazon's preferred Flash Briefing format).
+--feed briefing (default): reads the briefing tab, picks the newest complete
+PUBLISHED row and writes a one-item JSON feed.
+--feed lesson: reads the Business Edge lesson tab, whose columns already use
+Alexa's field names, and writes the newest complete row as a one-item feed.
 
 The feed file is only replaced when a valid briefing is found, so a failed or
 incomplete fetch leaves the last good feed in place.
@@ -45,13 +47,13 @@ class FeedError(Exception):
 
 # ---------- fetching ----------
 
-def sheet_csv_url(config: dict) -> str:
-    override = os.environ.get("SHEET_CSV_URL", "").strip()
+def sheet_csv_url(config: dict, gid: str = "", env_name: str = "SHEET_CSV_URL") -> str:
+    override = os.environ.get(env_name, "").strip()
     if override:
         return override
     url = f"https://docs.google.com/spreadsheets/d/{config['sheet_id']}/export?format=csv"
-    if config.get("sheet_gid"):
-        url += f"&gid={config['sheet_gid']}"
+    if gid:
+        url += f"&gid={gid}"
     return url
 
 
@@ -134,6 +136,57 @@ def select_latest(csv_text: str, config: dict, now: datetime) -> dict:
     return latest
 
 
+def parse_utc(value: str) -> datetime | None:
+    value = (value or "").strip()
+    if not value:
+        return None
+    try:
+        stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return stamp if stamp.tzinfo else None
+
+
+def select_lesson(csv_text: str, config: dict, now: datetime, site_url: str) -> dict:
+    """Newest complete lesson row, returned as a ready Alexa feed item."""
+    lesson = config["lesson"]
+    reader = csv.DictReader(io.StringIO(csv_text))
+    headers = [h.strip() for h in (reader.fieldnames or [])]
+    required = ("uid", "updateDate", "titleText", "mainText")
+    missing = [name for name in required if name not in headers]
+    if missing:
+        raise FeedError(f"Lesson tab is missing column(s): {', '.join(missing)}. Found: {', '.join(headers) or 'none'}")
+
+    candidates, skipped = [], 0
+    for raw in reader:
+        row = {(k or "").strip(): (v or "").strip() for k, v in raw.items()}
+        if not any(row.values()):
+            continue
+        stamp = parse_utc(row["updateDate"])
+        text = clean_spoken_text(row["mainText"])
+        if (not row["uid"] or not row["titleText"] or stamp is None
+                or len(text) < lesson["min_text_chars"] or stamp > now + timedelta(minutes=10)):
+            skipped += 1
+            continue
+        link = row.get("redirectionUrl", "")
+        candidates.append({
+            "uid": row["uid"],
+            "updateDate": stamp.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "titleText": row["titleText"],
+            "mainText": text,
+            "redirectionUrl": link if link.startswith("https://") else site_url,
+            "_stamp": stamp,
+        })
+
+    if not candidates:
+        raise FeedError(f"No complete lesson found ({skipped} incomplete row(s) skipped).")
+    latest = max(candidates, key=lambda c: c["_stamp"])
+    if now - latest["_stamp"] > timedelta(days=config["max_age_days"]):
+        raise FeedError(f"Newest lesson is dated {latest['updateDate']}, older than "
+                        f"{config['max_age_days']} days; Alexa would ignore it.")
+    return {k: v for k, v in latest.items() if k != "_stamp"}
+
+
 # ---------- feed ----------
 
 def build_item(briefing: dict, site_url: str) -> dict:
@@ -186,7 +239,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--site-url", required=True, help="HTTPS page for the Alexa app's Read More link")
     parser.add_argument("--csv-file", help="Read this CSV instead of downloading the sheet (testing)")
-    parser.add_argument("--out", default=str(ROOT / "docs" / "briefing.json"))
+    parser.add_argument("--feed", choices=("briefing", "lesson"), default="briefing")
+    parser.add_argument("--out", help="Output path (default: docs/briefing.json or docs/lesson.json)")
     parser.add_argument("--test-feed", help="Also write a short diagnostic feed to this path")
     parser.add_argument("--now", help="Override current time, ISO 8601 with offset (testing)")
     parser.add_argument("--config", default=str(ROOT / "config.json"))
@@ -198,8 +252,13 @@ def main(argv: list[str] | None = None) -> int:
         report("::error::--site-url must use HTTPS")
         return 1
 
+    if args.feed == "lesson":
+        return build_lesson(args, config, now)
+
+    out = args.out or str(ROOT / "docs" / "briefing.json")
     try:
-        csv_text = Path(args.csv_file).read_text(encoding="utf-8-sig") if args.csv_file else fetch_csv(sheet_csv_url(config))
+        csv_text = (Path(args.csv_file).read_text(encoding="utf-8-sig") if args.csv_file
+                    else fetch_csv(sheet_csv_url(config, config.get("sheet_gid", ""))))
         briefing = select_latest(csv_text, config, now)
     except FeedError as exc:
         report(f"::error::Feed not updated. {exc} The last published feed stays live.")
@@ -207,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     item = build_item(briefing, args.site_url)
-    changed = write_if_changed(Path(args.out), [item])
+    changed = write_if_changed(Path(out), [item])
     set_output("changed", "true" if changed else "false")
     report(f"{'Updated' if changed else 'Unchanged'}: {item['titleText']} "
            f"(published {briefing['published']:%Y-%m-%d %H:%M} Jamaica, {item['updateDate']}, "
@@ -227,6 +286,23 @@ def main(argv: list[str] | None = None) -> int:
         report(f"::warning::No briefing for today yet. Alexa will read the "
                f"{briefing['published']:%Y-%m-%d} briefing until the sheet is updated.")
         return 3
+    return 0
+
+
+def build_lesson(args, config: dict, now: datetime) -> int:
+    out = args.out or str(ROOT / "docs" / "lesson.json")
+    try:
+        csv_text = (Path(args.csv_file).read_text(encoding="utf-8-sig") if args.csv_file
+                    else fetch_csv(sheet_csv_url(config, config["lesson"]["sheet_gid"], "LESSON_CSV_URL")))
+        item = select_lesson(csv_text, config, now, args.site_url)
+    except FeedError as exc:
+        report(f"::error::Lesson feed not updated. {exc} The last published lesson stays live.")
+        set_output("changed", "false")
+        return 1
+    changed = write_if_changed(Path(out), [item])
+    set_output("changed", "true" if changed else "false")
+    report(f"{'Updated' if changed else 'Unchanged'} lesson: {item['titleText']} "
+           f"({item['updateDate']}, {len(item['mainText'])} characters).")
     return 0
 
 
