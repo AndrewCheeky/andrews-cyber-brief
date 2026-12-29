@@ -14,6 +14,7 @@
   "stale_alert_window_local": ["06:45", "09:00"],
   "lesson": {
     "sheet_gid": "29122602",
-    "min_text_chars": 200
+    "min_text_chars": 200,
+    "max_parts": 5
   }
 }
