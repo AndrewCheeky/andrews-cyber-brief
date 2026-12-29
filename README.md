@@ -15,6 +15,12 @@ A GitHub Actions workflow reads the briefing Google Sheet, takes the newest comp
 
 **Failure handling:** If the sheet can't be downloaded, has missing columns, has no complete row, or the newest briefing is more than 6 days old, nothing is replaced and the workflow fails (GitHub emails you). The last valid feed stays live. Between 6:45 and 9:00 a.m. Jamaica, a run also fails if today's briefing hasn't appeared, while Alexa keeps reading the previous one.
 
+## Business Edge lesson feed
+
+`--feed lesson` reads the sheet tab with gid `29122602` (set in `config.json` under `lesson`). Its columns already use Alexa's names: `uid`, `updateDate`, `titleText`, `mainText`, `redirectionUrl`. The newest row with a uid, title, valid ISO date and at least 200 characters of text becomes `docs/lesson.json`. Its uid and date are used as written, so a lesson is never re-dated. A lesson failure never blocks the briefing, and vice versa; each keeps its last valid file.
+
+To play it after the briefing, add `lesson.json` as a feed in a second Flash Briefing skill and put that skill after Andrew's Cyber Brief in the Alexa app's Flash Briefing order.
+
 ## Triggers
 
 - **Manual:** Actions → Refresh and publish briefing → Run workflow (tick *force deploy* to redeploy unchanged content).
@@ -28,6 +34,7 @@ Briefing ready by 6:30 a.m. depends on the chain: sheet row written → workflow
 ## Feed URLs
 
 - Production: `https://andrewcheeky.github.io/andrews-cyber-brief/briefing.json`
+- Business Edge lesson: `https://andrewcheeky.github.io/andrews-cyber-brief/lesson.json`
 - Diagnostic (fresh timestamp each deploy, for testing only): `.../test.json`
 
 These assume the repository is named `andrews-cyber-brief` (no trailing dot).

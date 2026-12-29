@@ -136,5 +136,57 @@ class EndToEndTests(unittest.TestCase):
             self.assertIn("2026-11-22", Path(out).read_text())
 
 
+LESSON_HEADER = ["uid", "updateDate", "titleText", "mainText", "redirectionUrl"]
+LESSON_TEXT = ("Good morning, Andrew. Welcome to your Daily Business Edge. Today's story is about a deal. "
+               "The lesson for customer conversations: acknowledge, clarify, then stop. ") * 3
+
+
+def lesson_row(uid, stamp, title="The Deal", text=LESSON_TEXT, link="https://example.com/story"):
+    return [uid, stamp, title, text, link]
+
+
+class LessonTests(unittest.TestCase):
+    def setUp(self):
+        for name in ("GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY"):
+            os.environ.pop(name, None)
+
+    def test_picks_newest_and_normalises_date(self):
+        text = make_csv([lesson_row("a", "2026-11-22T18:00:00.0Z"),
+                         lesson_row("b", "2026-11-23T10:07:54.0Z", title="Newest")], LESSON_HEADER)
+        item = build_feed.select_lesson(text, CONFIG, NOW, SITE)
+        self.assertEqual((item["uid"], item["titleText"], item["updateDate"]), ("b", "Newest", "2026-11-23T10:07:54Z"))
+        self.assertEqual(item["redirectionUrl"], "https://example.com/story")
+
+    def test_skips_incomplete_and_future_rows(self):
+        text = make_csv([lesson_row("ok", "2026-11-22T18:00:00Z"),
+                         lesson_row("", "2026-11-23T09:00:00Z"),
+                         lesson_row("short", "2026-11-23T09:00:00Z", text="Hi."),
+                         lesson_row("nodate", "yesterday"),
+                         lesson_row("future", "2026-11-25T09:00:00Z")], LESSON_HEADER)
+        self.assertEqual(build_feed.select_lesson(text, CONFIG, NOW, SITE)["uid"], "ok")
+
+    def test_non_https_link_falls_back_to_site(self):
+        text = make_csv([lesson_row("a", "2026-11-23T09:00:00Z", link="http://x.example")], LESSON_HEADER)
+        self.assertEqual(build_feed.select_lesson(text, CONFIG, NOW, SITE)["redirectionUrl"], SITE)
+
+    def test_missing_columns_stale_and_empty_fail(self):
+        for text in (make_csv([["x"]], ["uid"]),
+                     make_csv([lesson_row("old", "2026-11-01T09:00:00Z")], LESSON_HEADER),
+                     make_csv([], LESSON_HEADER)):
+            with self.assertRaises(build_feed.FeedError):
+                build_feed.select_lesson(text, CONFIG, NOW, SITE)
+
+    def test_failure_keeps_last_lesson(self):
+        with tempfile.TemporaryDirectory() as d:
+            src, out = Path(d) / "lesson.csv", str(Path(d) / "lesson.json")
+            args = ["--feed", "lesson", "--site-url", SITE, "--csv-file", str(src), "--out", out, "--now", NOW.isoformat()]
+            src.write_text(make_csv([lesson_row("a", "2026-11-23T09:00:00Z")], LESSON_HEADER))
+            self.assertEqual(build_feed.main(args), 0)
+            good = Path(out).read_text()
+            src.write_text(make_csv([], LESSON_HEADER))
+            self.assertEqual(build_feed.main(args), 1)
+            self.assertEqual(Path(out).read_text(), good)
+
+
 if __name__ == "__main__":
     unittest.main()
