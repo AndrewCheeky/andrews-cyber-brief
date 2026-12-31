@@ -17,7 +17,9 @@ A GitHub Actions workflow reads the briefing Google Sheet, takes the newest comp
 
 ## Business Edge lesson feed
 
-`--feed lesson` reads the sheet tab with gid `29122602` (set in `config.json` under `lesson`). Its columns already use Alexa's names: `uid`, `updateDate`, `titleText`, `mainText`, `redirectionUrl`. The newest row with a uid, title, valid ISO date and at least 200 characters of text becomes `docs/lesson.json`. Its uid and date are used as written, so a lesson is never re-dated. A lesson failure never blocks the briefing, and vice versa; each keeps its last valid file.
+`--feed lesson` reads the sheet tab with gid `29122602` (set in `config.json` under `lesson`). Its columns already use Alexa's names: `uid`, `updateDate`, `titleText`, `mainText`, `redirectionUrl`. The newest row with a uid, title, valid ISO date and at least 200 characters of text becomes `docs/lesson.json`. Its uid and date are used as written, so a lesson is never re-dated.
+
+**Long lessons:** Alexa reads at most 4,500 characters per item and 5 items per feed. A longer `mainText` is split into up to 5 roughly equal parts, breaking between lines, then sentences. Parts are published as `<uid>-part1`, `-part2`, …, titled "(Part 2 of 4)", and parts after the first start with "Part 2 of 4." Each part is dated one second before the previous one, because Alexa plays items newest first. Each line in the cell (for example `A) …`, `B) …`) ends with a full stop so Alexa pauses between options. To control where parts break, put a line containing only `---` between parts; the generator splits exactly there (and only splits a part further if it alone exceeds the limit). Extra columns, such as an answer key in column F, are ignored and never published. A lesson needing more than 5 parts (about 22,000 characters) is rejected and the last valid lesson stays live. A lesson failure never blocks the briefing, and vice versa; each keeps its last valid file.
 
 To play it after the briefing, add `lesson.json` as a feed in a second Flash Briefing skill and put that skill after Andrew's Cyber Brief in the Alexa app's Flash Briefing order.
 

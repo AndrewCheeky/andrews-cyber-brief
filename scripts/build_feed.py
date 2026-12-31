@@ -31,6 +31,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_SPOKEN_CHARS = 4500
+PART_BREAK = re.compile(r"(?m)^\s*-{3,}\s*$")  # a line of --- marks where a lesson part ends
 DATE_FORMATS = (
     "%Y-%m-%d %H:%M",
     "%Y-%m-%d %H:%M:%S",
@@ -101,6 +102,50 @@ def clean_spoken_text(text: str) -> str:
     return text
 
 
+def spoken_lines(text: str) -> list[str]:
+    """Plain-text lines with closing punctuation, so each line (such as a
+    multiple-choice option) gets its own pause when Alexa reads it."""
+    text = re.sub(r"<[^>]+>", " ", text or "")
+    lines = []
+    for line in re.split(r"\r?\n", text):
+        line = re.sub(r"\s+", " ", line).strip()
+        if not line:
+            continue
+        if line[-1] not in ".!?:;":
+            line += "."
+        lines.append(line)
+    return lines
+
+
+def split_spoken_text(text: str, limit: int) -> list[str]:
+    """Split text into parts of at most `limit` characters, breaking between
+    lines where possible, then between sentences, then between words."""
+    pieces = []
+    for line in spoken_lines(text):
+        if len(line) <= limit:
+            pieces.append(line)
+            continue
+        for sentence in re.split(r"(?<=[.!?])\s+", line):
+            while len(sentence) > limit:
+                cut = sentence.rfind(" ", 0, limit)
+                cut = cut if cut > 0 else limit
+                pieces.append(sentence[:cut].strip())
+                sentence = sentence[cut:].strip()
+            if sentence:
+                pieces.append(sentence)
+    parts, current = [], ""
+    for piece in pieces:
+        candidate = f"{current} {piece}".strip()
+        if len(candidate) <= limit:
+            current = candidate
+        else:
+            parts.append(current)
+            current = piece
+    if current:
+        parts.append(current)
+    return parts
+
+
 def select_latest(csv_text: str, config: dict, now: datetime) -> dict:
     tz = ZoneInfo(config["timezone"])
     cols = config["columns"]
@@ -148,7 +193,7 @@ def parse_utc(value: str) -> datetime | None:
 
 
 def select_lesson(csv_text: str, config: dict, now: datetime, site_url: str) -> dict:
-    """Newest complete lesson row, returned as a ready Alexa feed item."""
+    """Newest complete lesson row, returned as one or more Alexa feed items."""
     lesson = config["lesson"]
     reader = csv.DictReader(io.StringIO(csv_text))
     headers = [h.strip() for h in (reader.fieldnames or [])]
@@ -163,7 +208,7 @@ def select_lesson(csv_text: str, config: dict, now: datetime, site_url: str) -> 
         if not any(row.values()):
             continue
         stamp = parse_utc(row["updateDate"])
-        text = clean_spoken_text(row["mainText"])
+        text = " ".join(spoken_lines(PART_BREAK.sub("", row["mainText"])))
         if (not row["uid"] or not row["titleText"] or stamp is None
                 or len(text) < lesson["min_text_chars"] or stamp > now + timedelta(minutes=10)):
             skipped += 1
@@ -176,6 +221,7 @@ def select_lesson(csv_text: str, config: dict, now: datetime, site_url: str) -> 
             "mainText": text,
             "redirectionUrl": link if link.startswith("https://") else site_url,
             "_stamp": stamp,
+            "_raw": row["mainText"],
         })
 
     if not candidates:
@@ -184,7 +230,44 @@ def select_lesson(csv_text: str, config: dict, now: datetime, site_url: str) -> 
     if now - latest["_stamp"] > timedelta(days=config["max_age_days"]):
         raise FeedError(f"Newest lesson is dated {latest['updateDate']}, older than "
                         f"{config['max_age_days']} days; Alexa would ignore it.")
-    return {k: v for k, v in latest.items() if k != "_stamp"}
+    return split_lesson(latest, config)
+
+
+def split_lesson(lesson: dict, config: dict) -> list[dict]:
+    """One feed item per part. Alexa plays items newest first, so each later
+    part is dated one second earlier than the part before it."""
+    max_parts = config["lesson"].get("max_parts", 5)
+    limit = MAX_SPOKEN_CHARS - 20  # room for the "Part 2 of 3." lead-in
+    sections = [sec for sec in PART_BREAK.split(lesson.get("_raw", "")) if spoken_lines(sec)]
+    if len(sections) > 1:  # the writer marked the parts: split there, and only further if a part is too long
+        parts = [part for sec in sections for part in split_spoken_text(sec, limit)]
+    else:
+        parts = split_spoken_text(lesson["mainText"], limit)
+    if len(sections) <= 1 and len(parts) > 1:  # even out the parts so the last one isn't a short fragment
+        target = -(-len(lesson["mainText"]) // len(parts))
+        while target < limit:
+            balanced = split_spoken_text(lesson["mainText"], target)
+            if len(balanced) == len(parts):
+                parts = balanced
+                break
+            target += 100
+    if len(parts) > max_parts:
+        raise FeedError(f"Lesson '{lesson['titleText']}' needs {len(parts)} parts; Alexa plays at most {max_parts} "
+                        f"items per feed. Shorten it below about {max_parts * limit} characters.")
+    if len(parts) == 1:
+        return [{k: v for k, v in lesson.items() if not k.startswith("_")}]
+    items = []
+    total = len(parts)
+    for number, text in enumerate(parts, start=1):
+        stamp = lesson["_stamp"].astimezone(timezone.utc) - timedelta(seconds=number - 1)
+        items.append({
+            "uid": f"{lesson['uid']}-part{number}",
+            "updateDate": stamp.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "titleText": f"{lesson['titleText']} (Part {number} of {total})",
+            "mainText": text if number == 1 else f"Part {number} of {total}. {text}",
+            "redirectionUrl": lesson["redirectionUrl"],
+        })
+    return items
 
 
 # ---------- feed ----------
@@ -294,15 +377,16 @@ def build_lesson(args, config: dict, now: datetime) -> int:
     try:
         csv_text = (Path(args.csv_file).read_text(encoding="utf-8-sig") if args.csv_file
                     else fetch_csv(sheet_csv_url(config, config["lesson"]["sheet_gid"], "LESSON_CSV_URL")))
-        item = select_lesson(csv_text, config, now, args.site_url)
+        items = select_lesson(csv_text, config, now, args.site_url)
     except FeedError as exc:
         report(f"::error::Lesson feed not updated. {exc} The last published lesson stays live.")
         set_output("changed", "false")
         return 1
-    changed = write_if_changed(Path(out), [item])
+    changed = write_if_changed(Path(out), items)
     set_output("changed", "true" if changed else "false")
-    report(f"{'Updated' if changed else 'Unchanged'} lesson: {item['titleText']} "
-           f"({item['updateDate']}, {len(item['mainText'])} characters).")
+    sizes = ", ".join(str(len(i["mainText"])) for i in items)
+    report(f"{'Updated' if changed else 'Unchanged'} lesson: {items[0]['titleText']} "
+           f"({items[0]['updateDate']}, {len(items)} part(s), characters: {sizes}).")
     return 0
 
 

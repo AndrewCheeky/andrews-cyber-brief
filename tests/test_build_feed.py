@@ -153,7 +153,7 @@ class LessonTests(unittest.TestCase):
     def test_picks_newest_and_normalises_date(self):
         text = make_csv([lesson_row("a", "2026-11-22T18:00:00.0Z"),
                          lesson_row("b", "2026-11-23T10:07:54.0Z", title="Newest")], LESSON_HEADER)
-        item = build_feed.select_lesson(text, CONFIG, NOW, SITE)
+        item = build_feed.select_lesson(text, CONFIG, NOW, SITE)[0]
         self.assertEqual((item["uid"], item["titleText"], item["updateDate"]), ("b", "Newest", "2026-11-23T10:07:54Z"))
         self.assertEqual(item["redirectionUrl"], "https://example.com/story")
 
@@ -163,11 +163,11 @@ class LessonTests(unittest.TestCase):
                          lesson_row("short", "2026-11-23T09:00:00Z", text="Hi."),
                          lesson_row("nodate", "yesterday"),
                          lesson_row("future", "2026-11-25T09:00:00Z")], LESSON_HEADER)
-        self.assertEqual(build_feed.select_lesson(text, CONFIG, NOW, SITE)["uid"], "ok")
+        self.assertEqual(build_feed.select_lesson(text, CONFIG, NOW, SITE)[0]["uid"], "ok")
 
     def test_non_https_link_falls_back_to_site(self):
         text = make_csv([lesson_row("a", "2026-11-23T09:00:00Z", link="http://x.example")], LESSON_HEADER)
-        self.assertEqual(build_feed.select_lesson(text, CONFIG, NOW, SITE)["redirectionUrl"], SITE)
+        self.assertEqual(build_feed.select_lesson(text, CONFIG, NOW, SITE)[0]["redirectionUrl"], SITE)
 
     def test_missing_columns_stale_and_empty_fail(self):
         for text in (make_csv([["x"]], ["uid"]),
@@ -175,6 +175,50 @@ class LessonTests(unittest.TestCase):
                      make_csv([], LESSON_HEADER)):
             with self.assertRaises(build_feed.FeedError):
                 build_feed.select_lesson(text, CONFIG, NOW, SITE)
+
+    def test_short_lesson_stays_one_item_with_original_uid(self):
+        text = make_csv([lesson_row("ep1", "2026-11-23T09:00:00Z")], LESSON_HEADER)
+        items = build_feed.select_lesson(text, CONFIG, NOW, SITE)
+        self.assertEqual([i["uid"] for i in items], ["ep1"])
+
+    def test_long_lesson_split_into_ordered_parts(self):
+        story = "\n".join(f"Paragraph {n}. " + "This sentence explains the lesson in detail. " * 40 for n in range(5))
+        quiz = ("Question: what should you do first?\nA) Argue\nB) Acknowledge the concern\nC) Change the topic\n"
+                "D) Offer a discount\nThe answer is B, acknowledge the concern")
+        text = make_csv([lesson_row("ep2", "2026-11-23T09:00:00Z", title="Four Parts", text=story + "\n" + quiz)],
+                        LESSON_HEADER)
+        items = build_feed.select_lesson(text, CONFIG, NOW, SITE)
+        self.assertGreater(len(items), 1)
+        self.assertLessEqual(len(items), 5)
+        self.assertEqual(items[0]["uid"], "ep2-part1")
+        self.assertEqual(items[1]["titleText"], f"Four Parts (Part 2 of {len(items)})")
+        self.assertTrue(items[1]["mainText"].startswith(f"Part 2 of {len(items)}. "))
+        dates = [i["updateDate"] for i in items]
+        self.assertEqual(dates, sorted(dates, reverse=True))   # Alexa plays newest first
+        self.assertEqual(len(set(i["uid"] for i in items)), len(items))
+        for item in items:
+            self.assertLessEqual(len(item["mainText"]), 4500)
+        spoken = " ".join(i["mainText"] for i in items)
+        for option in ("A) Argue.", "B) Acknowledge the concern.", "C) Change the topic.", "D) Offer a discount."):
+            self.assertIn(option, spoken)
+        self.assertIn("The answer is B", items[-1]["mainText"])
+
+    def test_marked_parts_split_exactly_at_markers(self):
+        body = "\n---\n".join(f"Part {n} teaching. " + "Detail sentence. " * 20 + f"\nQuestion {n}: which?\nA) one\nB) two\nC) three\nD) four"
+                              for n in range(1, 5))
+        text = make_csv([lesson_row("ep3", "2026-11-23T09:00:00Z", title="Marked", text=body)], LESSON_HEADER)
+        items = build_feed.select_lesson(text, CONFIG, NOW, SITE)
+        self.assertEqual(len(items), 4)
+        for n, item in enumerate(items, start=1):
+            self.assertIn(f"Question {n}: which?", item["mainText"])
+            self.assertTrue(item["mainText"].rstrip().endswith("D) four."))
+            self.assertNotIn("---", item["mainText"])
+
+    def test_lesson_longer_than_five_parts_keeps_last_valid(self):
+        huge = "A long sentence that keeps going for the test. " * 600
+        text = make_csv([lesson_row("big", "2026-11-23T09:00:00Z", text=huge)], LESSON_HEADER)
+        with self.assertRaisesRegex(build_feed.FeedError, "at most 5"):
+            build_feed.select_lesson(text, CONFIG, NOW, SITE)
 
     def test_failure_keeps_last_lesson(self):
         with tempfile.TemporaryDirectory() as d:
